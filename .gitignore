@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Vercel
+.vercel
+
+# Raw local source folders (optimized web copies live in public/assets/)
+KINH NGHIỆM & HOẠT ĐỘNG/
+THÔNG TIN CÁ NHÂN/
+
+# Temp / IDE / OS
+.playwright-mcp/
+.DS_Store
+Thumbs.db
+*.log
