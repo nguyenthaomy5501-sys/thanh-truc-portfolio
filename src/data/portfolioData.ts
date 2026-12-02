@@ -29,6 +29,8 @@ export const PROFILE = {
   location: 'Xã Hiệp Phước, TP. Hồ Chí Minh',
   phone: '0979 638 614',
   phoneRaw: '0979638614',
+  zaloUrl: 'https://zalo.me/0979638614',
+  facebookUrl: 'https://www.facebook.com/thanh.truc.784593',
   email: 'ntthanhtruc.work@gmail.com',
   heroRoles: [
     'Content Creator',
@@ -56,9 +58,9 @@ export const PROFILE = {
       tag: 'TOEIC 715',
     },
     {
-      period: 'Phổ thông',
-      title: 'Thủ khoa Kỳ thi Tuyển sinh vào lớp 10',
-      detail: 'Cụm Nhà Bè – Quận 7, TP.HCM • Học sinh giỏi 12 năm liền',
+      period: '2010 – 2022',
+      title: 'Học sinh giỏi 12 năm liền — Thủ khoa Kỳ thi Tuyển sinh vào lớp 10',
+      detail: 'Cụm Nhà Bè – Quận 7, TP.HCM',
       tag: 'Valedictorian',
     },
   ],

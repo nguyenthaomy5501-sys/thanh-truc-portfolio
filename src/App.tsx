@@ -14,8 +14,8 @@ import {
   Layers,
   Mail,
   MapPin,
+  MessageCircle,
   Mic2,
-  Palette,
   Phone,
   Plane,
   Sparkles,
@@ -37,17 +37,9 @@ import { LightboxModal } from './components/LightboxModal';
 import { CatalogViewer } from './components/CatalogViewer';
 import { AudioComposerStudio } from './components/AudioComposerStudio';
 
-type ThemeId = 'aero' | 'nebula' | 'ivory';
 type DesignTab = 'all' | 'brand' | 'sports' | 'event';
 
-const THEMES: { id: ThemeId; label: string; swatch: string }[] = [
-  { id: 'aero', label: 'Midnight Aero', swatch: 'linear-gradient(135deg, #0b1938, #f5b041)' },
-  { id: 'nebula', label: 'Nebula Rose', swatch: 'linear-gradient(135deg, #240f3d, #f472b6)' },
-  { id: 'ivory', label: 'Editorial Ivory', swatch: 'linear-gradient(135deg, #f7f4ee, #dc2626)' },
-];
-
 export function App() {
-  const [theme, setTheme] = useState<ThemeId>('aero');
   const [portraitMode, setPortraitMode] = useState<'creator' | 'executive'>('creator');
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null);
   const [activeSimIdx, setActiveSimIdx] = useState(0);
@@ -59,8 +51,8 @@ export function App() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
+    document.documentElement.setAttribute('data-theme', 'aero');
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -164,36 +156,23 @@ export function App() {
             </a>
           </nav>
 
-          {/* Live Atmosphere Switcher */}
+          {/* Quick Direct Contact Actions */}
           <div className="flex items-center gap-2">
-            <div
-              className="flex items-center gap-1.5 rounded-full border px-2 py-1"
-              style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-secondary)' }}
-              title="Đổi phong cách màu sắc Portfolio"
+            <a
+              href={PROFILE.zaloUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition hover:border-sky-400"
+              style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-secondary)', color: 'var(--accent-secondary)' }}
+              title="Nhắn tin trực tiếp qua Zalo 0979 638 614"
             >
-              <Palette className="ml-1 hidden h-3.5 w-3.5 sm:block" style={{ color: 'var(--accent-primary)' }} />
-              {THEMES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTheme(t.id)}
-                  className={`flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-semibold transition ${
-                    theme === t.id ? 'ring-2 ring-amber-400/80' : 'opacity-65 hover:opacity-100'
-                  }`}
-                  title={t.label}
-                >
-                  <span
-                    className="h-3.5 w-3.5 rounded-full border border-white/30"
-                    style={{ background: t.swatch }}
-                  />
-                  <span className="hidden md:inline">{t.label.split(' ')[1]}</span>
-                </button>
-              ))}
-            </div>
+              <MessageCircle className="h-3.5 w-3.5" />
+              <span>Zalo</span>
+            </a>
 
             <a
               href="#contact"
-              className="hidden rounded-full px-4 py-2 text-xs font-bold text-slate-950 shadow-md transition hover:scale-105 sm:inline-flex"
+              className="rounded-full px-4 py-2 text-xs font-bold text-slate-950 shadow-md transition hover:scale-105"
               style={{ background: 'var(--accent-gradient)' }}
             >
               Liên hệ ngay
@@ -391,15 +370,21 @@ export function App() {
                     onClick={() => handleCopy(PROFILE.phoneRaw, 'phone')}
                     className="flex cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs transition hover:scale-[1.01]"
                     style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-secondary)' }}
+                    title="Nhấn để sao chép SĐT / Zalo"
                   >
                     <span className="flex items-center gap-2 font-semibold">
-                      <Phone className="h-3.5 w-3.5" style={{ color: 'var(--accent-primary)' }} />
-                      {PROFILE.phone}
+                      <Phone className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+                      <span>
+                        {PROFILE.phone}{' '}
+                        <span className="text-[10px] font-bold" style={{ color: 'var(--accent-secondary)' }}>
+                          (Có Zalo)
+                        </span>
+                      </span>
                     </span>
                     {copiedField === 'phone' ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                     ) : (
-                      <Copy className="h-3.5 w-3.5 opacity-55" />
+                      <Copy className="h-3.5 w-3.5 shrink-0 opacity-55" />
                     )}
                   </button>
 
@@ -408,6 +393,7 @@ export function App() {
                     onClick={() => handleCopy(PROFILE.email, 'email')}
                     className="flex cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs transition hover:scale-[1.01]"
                     style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-secondary)' }}
+                    title="Nhấn để sao chép Email"
                   >
                     <span className="flex items-center gap-2 truncate font-semibold">
                       <Mail className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-secondary)' }} />
@@ -419,6 +405,34 @@ export function App() {
                       <Copy className="h-3.5 w-3.5 shrink-0 opacity-55" />
                     )}
                   </button>
+                </div>
+
+                {/* Zalo & Facebook Direct Channels */}
+                <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+                  <a
+                    href={PROFILE.zaloUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition hover:border-sky-400/60"
+                    style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-secondary)' }}
+                  >
+                    <span className="flex items-center gap-2">
+                      <MessageCircle className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-secondary)' }} />
+                      <span>Nhắn tin Zalo trực tiếp</span>
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 opacity-65" />
+                  </a>
+
+                  <a
+                    href={PROFILE.facebookUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition hover:border-amber-400/60"
+                    style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-secondary)' }}
+                  >
+                    <span className="truncate">Facebook • Kết nối Messenger</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-65" />
+                  </a>
                 </div>
 
                 <div
@@ -1040,7 +1054,7 @@ export function App() {
           </div>
 
           {/* Interactive Music Composer Turntable */}
-          <AudioComposerStudio />
+          <AudioComposerStudio onOpenCover={openLightbox} />
         </section>
 
         {/* ================= THANK YOU BOOKEND & CONTACT FOOTER ================= */}
@@ -1071,13 +1085,27 @@ export function App() {
                 <span>{PROFILE.email}</span>
               </a>
               <a
-                href={`tel:${PROFILE.phoneRaw}`}
+                href={PROFILE.zaloUrl}
+                target="_blank"
+                rel="noreferrer"
                 className="glass-panel inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-bold transition hover:scale-105"
               >
                 <Phone className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
-                <span>Gọi điện / Zalo: {PROFILE.phone}</span>
+                <span>SĐT / Zalo: {PROFILE.phone}</span>
+              </a>
+              <a
+                href={PROFILE.facebookUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="glass-panel inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold transition hover:scale-105"
+              >
+                <span>Facebook (Messenger)</span>
+                <ArrowUpRight className="h-4 w-4" style={{ color: 'var(--accent-secondary)' }} />
               </a>
             </div>
+            <p className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>
+              Ưu tiên liên hệ công việc nhanh nhất qua <strong>Zalo ({PROFILE.phone})</strong> hoặc <strong>Email</strong> • Có thể kết nối qua Messenger Facebook cá nhân.
+            </p>
 
             <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t pt-8 text-xs sm:flex-row" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}>
               <span>© 2026 {PROFILE.fullName} • {PROFILE.location}</span>
