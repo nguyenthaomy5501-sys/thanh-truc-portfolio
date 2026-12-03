@@ -31,7 +31,7 @@ export function LightboxModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-xl"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#03091a]/92 p-4 backdrop-blur-xl"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -40,7 +40,7 @@ export function LightboxModal({
       <button
         type="button"
         onClick={onClose}
-        className="absolute right-5 top-5 z-20 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/25"
+        className="absolute top-5 right-5 z-20 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-blue-200/25 bg-blue-500/15 text-white transition hover:bg-blue-500/35"
         aria-label="Đóng cửa sổ xem ảnh"
       >
         <X className="h-5 w-5" />
@@ -54,7 +54,7 @@ export function LightboxModal({
               e.stopPropagation();
               onNavigate((currentIndex - 1 + images.length) % images.length);
             }}
-            className="absolute left-4 z-20 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition hover:border-amber-400 hover:bg-black/90 md:left-8"
+            className="absolute left-4 z-20 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-blue-200/25 bg-[#071536]/80 text-white transition hover:border-sky-400 hover:bg-blue-600/40 md:left-8"
             aria-label="Ảnh trước"
           >
             <ChevronLeft className="h-6 w-6" />
@@ -65,7 +65,7 @@ export function LightboxModal({
               e.stopPropagation();
               onNavigate((currentIndex + 1) % images.length);
             }}
-            className="absolute right-4 z-20 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition hover:border-amber-400 hover:bg-black/90 md:right-8"
+            className="absolute right-4 z-20 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-blue-200/25 bg-[#071536]/80 text-white transition hover:border-sky-400 hover:bg-blue-600/40 md:right-8"
             aria-label="Ảnh tiếp theo"
           >
             <ChevronRight className="h-6 w-6" />
@@ -77,7 +77,7 @@ export function LightboxModal({
         className="relative flex max-h-[92vh] w-full max-w-5xl flex-col items-center gap-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative flex max-h-[78vh] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-black/50 p-2 shadow-2xl">
+        <div className="relative flex max-h-[78vh] w-full items-center justify-center overflow-hidden rounded-2xl border border-blue-200/20 bg-[#050f28]/70 p-2 shadow-2xl">
           <img
             src={current.src}
             alt={current.title}
@@ -85,9 +85,9 @@ export function LightboxModal({
           />
         </div>
 
-        <div className="flex w-full items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/5 px-5 py-3.5 text-white backdrop-blur-md">
+        <div className="flex w-full items-center justify-between gap-4 rounded-2xl border border-blue-200/20 bg-[#0a1b42]/80 px-5 py-3.5 text-white backdrop-blur-md">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-amber-300 uppercase">
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-sky-300 uppercase">
               <ZoomIn className="h-3.5 w-3.5" />
               <span>
                 Ấn phẩm {currentIndex + 1} / {images.length}
@@ -95,7 +95,7 @@ export function LightboxModal({
             </div>
             <h4 className="mt-0.5 text-base font-bold md:text-lg">{current.title}</h4>
             {current.subtitle && (
-              <p className="mt-0.5 text-xs text-slate-300 md:text-sm">{current.subtitle}</p>
+              <p className="mt-0.5 text-xs text-blue-100/80 md:text-sm">{current.subtitle}</p>
             )}
           </div>
         </div>

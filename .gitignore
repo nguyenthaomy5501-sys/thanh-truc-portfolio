@@ -11,9 +11,10 @@ dist-ssr/
 # Vercel
 .vercel
 
-# Raw local source folders (optimized web copies live in public/assets/)
+# Raw local source folders & feedback docs (optimized web copies live in public/assets/)
 KINH NGHIỆM & HOẠT ĐỘNG/
 THÔNG TIN CÁ NHÂN/
+FEEDBACK*.pdf
 
 # Temp / IDE / OS
 .playwright-mcp/

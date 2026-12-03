@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Disc3, Music2, Pause, Play, Sparkles, Volume2, VolumeX } from 'lucide-react';
-import type { GalleryImage } from '../data/portfolioData';
+import { DEBATE_SONG_LYRICS, type GalleryImage } from '../data/portfolioData';
 
 interface AudioComposerStudioProps {
   onOpenCover?: (images: GalleryImage[], index: number) => void;
@@ -12,7 +12,8 @@ const FEATURED_SONG = {
   audioSrc: '/assets/music/call-me-the-debater-2024.mp3',
   coverSrc: '/assets/music/call-me-the-debater-cover.jpg',
   year: '2024',
-  credits: 'Sáng tác lời & giai điệu gốc phục vụ cuộc thi học thuật Đoàn TNCS Hồ Chí Minh Học viện Hàng không Việt Nam',
+  credits:
+    'Sáng tác lời & giai điệu gốc phục vụ cuộc thi học thuật Đoàn TNCS Hồ Chí Minh Học viện Hàng không Việt Nam',
 };
 
 function formatTime(sec: number): string {
@@ -24,6 +25,9 @@ function formatTime(sec: number): string {
 
 export function AudioComposerStudio({ onOpenCover }: AudioComposerStudioProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const lyricsContainerRef = useRef<HTMLDivElement | null>(null);
+  const lineRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -48,6 +52,33 @@ export function AudioComposerStudio({ onOpenCover }: AudioComposerStudioProps) {
       audio.removeEventListener('ended', onEnded);
     };
   }, []);
+
+  const activeLyricIndex = useMemo(() => {
+    let idx = 0;
+    for (let i = 0; i < DEBATE_SONG_LYRICS.length; i++) {
+      if (currentTime >= DEBATE_SONG_LYRICS[i].time) {
+        idx = i;
+      } else {
+        break;
+      }
+    }
+    return idx;
+  }, [currentTime]);
+
+  // Smoothly scroll inside the lyrics container without scrolling the main page
+  useEffect(() => {
+    if (!isPlaying) return;
+    const container = lyricsContainerRef.current;
+    const activeEl = lineRefs.current[activeLyricIndex];
+    if (!container || !activeEl) return;
+
+    const targetTop =
+      activeEl.offsetTop - container.clientHeight / 2 + activeEl.clientHeight / 2;
+    container.scrollTo({
+      top: Math.max(0, targetTop),
+      behavior: 'smooth',
+    });
+  }, [activeLyricIndex, isPlaying]);
 
   const togglePlay = async () => {
     const audio = audioRef.current;
@@ -80,26 +111,39 @@ export function AudioComposerStudio({ onOpenCover }: AudioComposerStudioProps) {
     }
   };
 
+  const jumpToLyric = async (timeSec: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.currentTime = timeSec;
+    setCurrentTime(timeSec);
+    if (!isPlaying) {
+      try {
+        await audio.play();
+        setIsPlaying(true);
+      } catch {
+        // ignore autoplay restrictions
+      }
+    }
+  };
+
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
-    <div className="glass-panel-strong rounded-3xl p-6 md:p-9">
+    <div className="editorial-card-highlight rounded-[2rem] p-6 md:p-9">
       <audio ref={audioRef} src={FEATURED_SONG.audioSrc} preload="metadata" />
 
-      <div className="grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr]">
-        {/* Left: Cover Artwork + Spinning Vinyl Record */}
+      <div className="grid items-start gap-8 lg:grid-cols-[0.98fr_1.02fr]">
+        {/* Left: Cover Artwork + Vinyl + Player + Synced Scrolling Lyrics */}
         <div className="flex flex-col items-center">
-          <div className="relative flex w-full max-w-md items-center justify-center py-4">
-            {/* Ambient Glow */}
+          <div className="relative flex w-full max-w-md items-center justify-center py-2">
             <div
               className="pointer-events-none absolute inset-0 rounded-full blur-3xl transition duration-700"
               style={{
-                background: 'var(--hero-orb-1)',
-                opacity: isPlaying ? 1 : 0.45,
+                background: 'var(--glow-cobalt)',
+                opacity: isPlaying ? 1 : 0.5,
               }}
             />
 
-            {/* Cover Art Sleeve + Overlapping Vinyl */}
             <div className="relative flex items-center justify-center">
               <div
                 onClick={() =>
@@ -114,7 +158,7 @@ export function AudioComposerStudio({ onOpenCover }: AudioComposerStudioProps) {
                     0
                   )
                 }
-                className="relative z-10 w-56 cursor-pointer overflow-hidden rounded-2xl border border-white/20 shadow-2xl transition hover:scale-[1.02] sm:w-64"
+                className="relative z-10 w-52 cursor-pointer overflow-hidden rounded-2xl border border-blue-200/25 shadow-2xl transition hover:scale-[1.02] sm:w-60"
                 title="Nhấn để phóng to ảnh bìa ca khúc"
               >
                 <img
@@ -122,8 +166,8 @@ export function AudioComposerStudio({ onOpenCover }: AudioComposerStudioProps) {
                   alt={FEATURED_SONG.title}
                   className="aspect-[16/10] w-full object-cover"
                 />
-                <div className="bg-slate-950/90 px-3.5 py-2.5 text-left">
-                  <div className="font-tech text-[10px] font-bold tracking-wider text-amber-400 uppercase">
+                <div className="bg-[#06112b]/95 px-3.5 py-2.5 text-left">
+                  <div className="text-[10px] font-semibold tracking-wider text-sky-300 uppercase">
                     Original Theme Song • {FEATURED_SONG.year}
                   </div>
                   <div className="truncate text-xs font-bold text-white">
@@ -132,54 +176,48 @@ export function AudioComposerStudio({ onOpenCover }: AudioComposerStudioProps) {
                 </div>
               </div>
 
-              {/* Spinning Vinyl Peeking Out */}
               <div
-                className={`-ml-12 flex h-40 w-40 shrink-0 items-center justify-center rounded-full border-4 border-white/15 bg-gradient-to-br from-slate-900 via-slate-800 to-black shadow-2xl sm:-ml-14 sm:h-44 sm:w-44 ${
+                className={`-ml-11 flex h-36 w-36 shrink-0 items-center justify-center rounded-full border-4 border-blue-200/20 bg-gradient-to-br from-slate-900 via-[#0a193d] to-black shadow-2xl sm:-ml-13 sm:h-42 sm:w-42 ${
                   isPlaying ? 'animate-spin-slow' : ''
                 }`}
               >
                 <div className="absolute inset-3 rounded-full border border-white/10" />
                 <div className="absolute inset-7 rounded-full border border-white/10" />
                 <div className="absolute inset-11 rounded-full border border-white/10" />
-                <div className="relative h-16 w-16 overflow-hidden rounded-full border-2 border-amber-400/70 shadow-inner">
+                <div className="relative h-15 w-15 overflow-hidden rounded-full border-2 border-sky-300/70 shadow-inner">
                   <img
                     src={FEATURED_SONG.coverSrc}
                     alt=""
                     className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                    <div className="h-3 w-3 rounded-full border border-white/70 bg-slate-950" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/25">
+                    <div className="h-3 w-3 rounded-full border border-white/75 bg-[#060f26]" />
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Audio Transport Controls Card */}
-          <div
-            className="mt-3 w-full max-w-md rounded-2xl border p-4"
-            style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-secondary)' }}
-          >
+          {/* Audio Transport Controls */}
+          <div className="editorial-subcard mt-3 w-full max-w-md rounded-2xl p-4">
             <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={togglePlay}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg transition hover:scale-105"
-                style={{ background: 'var(--accent-gradient)' }}
+                className="btn-cobalt-pill inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold transition hover:scale-105"
               >
                 {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 <span>{isPlaying ? 'Tạm dừng phát' : 'Phát bản thu chính thức'}</span>
               </button>
 
               <div className="flex items-center gap-3">
-                <span className="font-tech text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                <span className="text-xs font-semibold text-blue-100/90 tabular-nums">
                   {formatTime(currentTime)} / {formatTime(duration)}
                 </span>
                 <button
                   type="button"
                   onClick={toggleMute}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition hover:border-amber-400"
-                  style={{ borderColor: 'var(--border-subtle)' }}
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-blue-300/25 text-blue-100 transition hover:border-sky-400"
                   aria-label={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
                 >
                   {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -187,7 +225,6 @@ export function AudioComposerStudio({ onOpenCover }: AudioComposerStudioProps) {
               </div>
             </div>
 
-            {/* Seek Bar */}
             <div className="mt-3.5">
               <input
                 type="range"
@@ -197,81 +234,99 @@ export function AudioComposerStudio({ onOpenCover }: AudioComposerStudioProps) {
                 value={currentTime}
                 onChange={handleSeek}
                 aria-label="Thanh tua thời lượng bài hát"
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-700 accent-amber-400"
+                className="h-1.5 w-full cursor-pointer appearance-none rounded-full accent-sky-400"
                 style={{
-                  background: `linear-gradient(to right, #f5b041 ${progressPct}%, rgba(148,163,184,0.25) ${progressPct}%)`,
+                  background: `linear-gradient(to right, #60a5fa ${progressPct}%, rgba(148,163,184,0.25) ${progressPct}%)`,
                 }}
               />
+            </div>
+
+            {/* Synced Scrolling Lyrics Box */}
+            <div className="mt-4 border-t border-blue-200/15 pt-3.5">
+              <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-sky-300/90">
+                <span>✦ Lyrics — Call Me The Debater</span>
+                <span className="text-[10px] text-blue-200/60">Nhấn vào câu hát để nghe đoạn đó</span>
+              </div>
+              <div
+                ref={lyricsContainerRef}
+                className="lyrics-scroll relative h-44 space-y-1.5 overflow-y-auto rounded-xl bg-[#040b1d]/65 px-3.5 py-3 text-left"
+              >
+                {DEBATE_SONG_LYRICS.map((line, i) => {
+                  const isActive = i === activeLyricIndex;
+                  return (
+                    <button
+                      key={`${line.time}-${i}`}
+                      ref={(el) => {
+                        lineRefs.current[i] = el;
+                      }}
+                      type="button"
+                      onClick={() => jumpToLyric(line.time)}
+                      className={`block w-full cursor-pointer rounded-lg px-2 py-1 text-left transition duration-300 ${
+                        line.isSection
+                          ? 'mt-2 text-[11px] font-bold tracking-widest text-sky-400 uppercase'
+                          : isActive
+                            ? 'bg-blue-500/20 text-sm font-semibold text-white shadow-sm'
+                            : 'text-xs text-blue-100/55 hover:text-blue-100/90'
+                      }`}
+                    >
+                      {line.text}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Right: Story & Songwriting Profile */}
-        <div>
-          <div
-            className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold tracking-wider uppercase"
-            style={{
-              backgroundColor: 'var(--accent-glow)',
-              color: 'var(--accent-primary)',
-              border: '1px solid var(--border-strong)',
-            }}
-          >
-            <Music2 className="h-3.5 w-3.5" />
+        {/* Right: Songwriting Story */}
+        <div className="lg:pt-2">
+          <div className="pill-tag inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold">
+            <Music2 className="h-3.5 w-3.5 text-sky-300" />
             <span>Music Composer • 2019 – Nay</span>
           </div>
 
-          <h4 className="mt-3 text-2xl font-extrabold md:text-3xl">
+          <h4 className="font-serif-art mt-3 text-2xl font-semibold md:text-4xl">
             Sáng tác Ca khúc Chủ đề Theo Đặt hàng
           </h4>
-          <p className="mt-2.5 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+          <p className="mt-3 text-sm leading-relaxed text-blue-100/85">
             Trực tiếp viết lời, xây dựng giai điệu và hoàn thiện ca khúc chủ đề riêng biệt cho trường học, câu lạc bộ, Đoàn – Hội khoa và các đội ngũ kinh doanh — chuyển tải thông điệp, khát vọng và tinh thần tập thể thành tác phẩm âm nhạc giàu cảm xúc.
           </p>
 
-          {/* Featured Track Highlight */}
-          <div
-            className="mt-5 rounded-2xl border p-5"
-            style={{ borderColor: 'var(--border-strong)', background: 'var(--bg-secondary)' }}
-          >
+          <div className="editorial-subcard mt-6 rounded-2xl p-5">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase" style={{ color: 'var(--accent-primary)' }}>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300">
                 <Disc3 className={`h-4 w-4 ${isPlaying ? 'animate-spin' : ''}`} />
-                <span>Tác phẩm Tiêu biểu Đang chọn</span>
+                <span>Tác phẩm tiêu biểu đang phát</span>
               </span>
-              <span className="font-tech rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+              <span className="pill-tag rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
                 Original MP3
               </span>
             </div>
-            <h5 className="mt-2 text-base font-extrabold md:text-lg">{FEATURED_SONG.title}</h5>
-            <p className="mt-1 text-xs font-medium" style={{ color: 'var(--accent-secondary)' }}>
-              {FEATURED_SONG.subtitle}
-            </p>
-            <p className="mt-2 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            <h5 className="mt-2 text-base font-bold text-white md:text-lg">
+              {FEATURED_SONG.title}
+            </h5>
+            <p className="mt-1 text-xs font-medium text-sky-300">{FEATURED_SONG.subtitle}</p>
+            <p className="mt-2 text-xs leading-relaxed text-blue-100/80">
               {FEATURED_SONG.credits}
             </p>
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div
-              className="rounded-2xl border p-4"
-              style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-secondary)' }}
-            >
-              <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--accent-primary)' }}>
+          <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
+            <div className="editorial-subcard rounded-2xl p-4">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-sky-300">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Ca khúc Học đường &amp; Đoàn – Hội</span>
               </div>
-              <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-1.5 text-xs leading-relaxed text-blue-100/75">
                 Giai điệu tươi sáng, truyền lửa tuổi trẻ cho các cuộc thi học thuật, chiến dịch tình nguyện và sự kiện sinh viên.
               </p>
             </div>
-            <div
-              className="rounded-2xl border p-4"
-              style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-secondary)' }}
-            >
-              <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--accent-secondary)' }}>
+            <div className="editorial-subcard rounded-2xl p-4">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-sky-300">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Ca khúc Đội ngũ &amp; Sự kiện Tổng kết</span>
               </div>
-              <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              <p className="mt-1.5 text-xs leading-relaxed text-blue-100/75">
                 Khắc họa bản sắc văn hóa nội bộ cho các đội ngũ kinh doanh, video recap hành trình và đêm Gala vinh danh.
               </p>
             </div>
