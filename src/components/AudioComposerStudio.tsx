@@ -53,10 +53,24 @@ export function AudioComposerStudio({ onOpenCover }: AudioComposerStudioProps) {
     };
   }, []);
 
+  // High-frequency 60fps sync while playing so fast rap lines highlight on the exact syllable
+  useEffect(() => {
+    if (!isPlaying) return;
+    let rafId = 0;
+    const tick = () => {
+      if (audioRef.current) {
+        setCurrentTime(audioRef.current.currentTime || 0);
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isPlaying]);
+
   const activeLyricIndex = useMemo(() => {
     let idx = 0;
     for (let i = 0; i < DEBATE_SONG_LYRICS.length; i++) {
-      if (currentTime >= DEBATE_SONG_LYRICS[i].time) {
+      if (currentTime + 0.08 >= DEBATE_SONG_LYRICS[i].time) {
         idx = i;
       } else {
         break;
